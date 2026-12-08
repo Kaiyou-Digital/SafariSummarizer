@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A macOS command-line tool that reads all open Safari tabs via AppleScript, sends each tab's URL to a local LLM server (OpenAI-compatible chat completions API) for a short summary, and writes the results out as a Netscape-format bookmarks HTML file to the Desktop.
 
-It's a single-file Swift package (`Sources/SafariSummary.swift`) — no test target, no other source files.
+It's a small Swift package: all the logic is in `Sources/SafariSummary.swift`, plus `Sources/Version.swift` (the version string, which `build-release.sh` rewrites). No test target.
 
 ## Build & run
 
@@ -47,7 +47,7 @@ Install the hooks once per clone with `Scripts/install-git-hooks.sh` (a shim, so
 
 ## Architecture
 
-Everything lives in `Sources/SafariSummary.swift`, structured as a single linear pipeline inside `SafariSummary.main()`:
+Everything except the version string lives in `Sources/SafariSummary.swift`, structured as a single linear pipeline inside `SafariSummary.main()`:
 
 1. **Fetch tabs** — `getSafariTabs()` runs an inline AppleScript string via `NSAppleScript` to collect `{title, URL}` for every tab in every Safari window, returned as `[TabInfo]`.
 2. **Summarize each tab** — for each tab, POSTs a `ChatCompletionRequest` (OpenAI chat-completions shape) to `lmServerURL` and decodes a `ChatCompletionResponse`; the summary is truncated to `summaryCharLimit` (200 chars). Failures on a single tab are logged and skipped rather than aborting the run.
